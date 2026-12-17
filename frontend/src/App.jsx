@@ -25,8 +25,18 @@ import {
 import { soundEngine } from "./soundEngine";
 
 const API = "/api";
+const DEFAULT_MODELS = [
+  "Compact-E1",
+  "Crossover-X2",
+  "Hatch-E3",
+  "Pickup-E7",
+  "SUV-E5",
+  "Sedan-E1",
+  "Sport-E9",
+  "Van-E4",
+];
 const initialForm = {
-  vehicle_model: "",
+  vehicle_model: DEFAULT_MODELS[0],
   pack_capacity_kwh: 64,
   claimed_range_km: 420,
   age: 2.4,
@@ -569,7 +579,7 @@ async function makePdf(form, result, suggestion) {
 export default function App() {
   const [step, setStep] = useState("landing");
   const [form, setForm] = useState(initialForm);
-  const [models, setModels] = useState([]);
+  const [models, setModels] = useState(DEFAULT_MODELS);
   const [online, setOnline] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState(null);
@@ -590,9 +600,13 @@ export default function App() {
       })
       .then((data) => {
         if (!active) return;
-        setModels(data.vehicle_models || []);
+        const nextModels = data.vehicle_models?.length ? data.vehicle_models : DEFAULT_MODELS;
+        setModels(nextModels);
         setOnline(true);
-        setForm((previous) => ({ ...previous, vehicle_model: data.vehicle_models?.[0] || "" }));
+        setForm((previous) => ({
+          ...previous,
+          vehicle_model: nextModels.includes(previous.vehicle_model) ? previous.vehicle_model : nextModels[0],
+        }));
       })
       .catch(() => { if (active) setOnline(false); });
     return () => { active = false; };
