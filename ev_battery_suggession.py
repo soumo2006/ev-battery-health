@@ -9,17 +9,14 @@ client = Groq(api_key=MY_API_KEY)
 bundle=joblib.load("ev_soh_model.pkl")
 model=bundle['model']
 model_columns=bundle['columns']
-scaler=bundle.get('scaler', None)
 def predict_ev_metrics(user_input: dict, claimed_range_km: float = 350.0) -> dict:
     """Runs ML model for SoH and calculates Real-World Range & Remaining Useful Life."""
     df_input = pd.DataFrame([user_input])
     df_encoded = pd.get_dummies(df_input)
     df_encoded = df_encoded.reindex(columns=model_columns, fill_value=0)
 
-    X_final = scaler.transform(df_encoded) if scaler is not None else df_encoded
-
     # Predict State of Health (SoH %)
-    predicted_soh = round(float(model.predict(X_final)[0]), 1)
+    predicted_soh = round(float(model.predict(df_encoded)[0]), 1)
 
     # Real-World Range Calculation
     real_world_range = round((predicted_soh / 100.0) * claimed_range_km)
